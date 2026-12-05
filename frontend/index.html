@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoEditor - Editor de Video Automático</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 32 32" width="32" height="32" fill="none">
+          <rect x="2" y="4" width="28" height="24" rx="4" stroke="currentColor" stroke-width="2"/>
+          <polygon points="13,10 23,16 13,22" fill="currentColor"/>
+        </svg>
+        <span class="logo-text">AutoEditor</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="upload">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M10 2a1 1 0 011 1v5.586l2.293-2.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 8.586V3a1 1 0 011-1zM4 14a1 1 0 011 1v1a1 1 0 001 1h8a1 1 0 001-1v-1a1 1 0 112 0v1a3 3 0 01-3 3H6a3 3 0 01-3-3v-1a1 1 0 011-1z" transform="scale(1,-1) translate(0,-20)"/></svg>
+          Subir
+        </button>
+        <button class="tab" data-tab="process">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.062 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"/></svg>
+          Procesar
+        </button>
+        <button class="tab" data-tab="results">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+          Resultados
+        </button>
+      </nav>
+      <div class="header-spacer"></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ═══ TAB 1: UPLOAD ═══ -->
+    <section id="tab-upload" class="tab-content active">
+      <h2 class="section-title">Subir Archivos</h2>
+      <p class="section-desc">Arrastra y suelta tus videos o archivos de audio para comenzar</p>
+
+      <div class="upload-zone" id="upload-zone-video">
+        <div class="upload-zone-inner">
+          <svg class="upload-icon" viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="10" width="36" height="28" rx="4"/>
+            <polygon points="20,18 32,24 20,30" fill="currentColor" stroke="none"/>
+          </svg>
+          <p class="upload-title">Arrastra videos o audio aquí</p>
+          <p class="upload-subtitle">o haz clic para seleccionar archivos</p>
+          <p class="upload-formats">MP4, MOV, AVI, MKV, WEBM, MP3, WAV, AAC, OGG</p>
+          <input type="file" id="file-input" multiple accept="video/*,audio/*" hidden>
+        </div>
+      </div>
+
+      <!-- Upload progress indicator -->
+      <div class="upload-progress-container" id="upload-progress-container" hidden>
+        <div class="upload-progress-info">
+          <span id="upload-progress-text">Subiendo...</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill uploading" id="upload-progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- File list -->
+      <div class="file-list-section" id="file-list-section" hidden>
+        <div class="file-list-header">
+          <h3>Archivos Subidos</h3>
+          <span class="file-count" id="file-count"></span>
+        </div>
+        <div class="file-list" id="file-list-upload"></div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 2: PROCESS ═══ -->
+    <section id="tab-process" class="tab-content">
+      <h2 class="section-title">Configurar Procesamiento</h2>
+      <p class="section-desc">Selecciona archivos y configura las opciones de edición</p>
+
+      <div class="process-layout">
+        <!-- Left: file selector -->
+        <div class="process-sidebar">
+          <h3 class="sidebar-title">Archivos Disponibles</h3>
+          <div class="file-select-list" id="file-select-list">
+            <p class="empty-state">No hay archivos subidos. Ve a la pestaña "Subir" primero.</p>
+          </div>
+        </div>
+
+        <!-- Right: options -->
+        <div class="process-options">
+
+          <!-- 🔇 Eliminar Silencios -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">🔇</span>
+                <span class="option-name">Eliminar Silencios</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="opt-silence" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="option-body" data-toggle="opt-silence">
+              <div class="option-row">
+                <label>Umbral de silencio</label>
+                <div class="slider-group">
+                  <input type="range" id="silence-threshold" min="-50" max="-20" value="-35" step="1">
+                  <span class="slider-value" data-for="silence-threshold">-35 dB</span>
+                </div>
+              </div>
+              <div class="option-row">
+                <label>Duración mínima</label>
+                <div class="slider-group">
+                  <input type="range" id="silence-duration" min="0.1" max="2.0" value="0.5" step="0.1">
+                  <span class="slider-value" data-for="silence-duration">0.5 s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ⭐ Detectar Mejores Momentos -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">⭐</span>
+                <span class="option-name">Detectar Mejores Momentos</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="opt-highlights">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="option-body collapsed" data-toggle="opt-highlights">
+              <div class="option-row">
+                <label>Cantidad de clips</label>
+                <div class="slider-group">
+                  <input type="range" id="highlight-count" min="1" max="10" value="3" step="1">
+                  <span class="slider-value" data-for="highlight-count">3</span>
+                </div>
+              </div>
+              <div class="option-row">
+                <label>Duración por clip</label>
+                <div class="slider-group">
+                  <input type="range" id="highlight-duration" min="15" max="120" value="30" step="5">
+                  <span class="slider-value" data-for="highlight-duration">30 s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 📱 Crear Shorts/Reels -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">📱</span>
+                <span class="option-name">Crear Shorts / Reels</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="opt-shorts">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="option-body collapsed" data-toggle="opt-shorts">
+              <div class="option-row">
+                <label>Cantidad de shorts</label>
+                <div class="slider-group">
+                  <input type="range" id="shorts-count" min="1" max="5" value="1" step="1">
+                  <span class="slider-value" data-for="shorts-count">1</span>
+                </div>
+              </div>
+              <div class="option-row">
+                <label>Duración</label>
+                <div class="slider-group">
+                  <input type="range" id="shorts-duration" min="15" max="60" value="30" step="5">
+                  <span class="slider-value" data-for="shorts-duration">30 s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 📝 Subtítulos Automáticos -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">📝</span>
+                <span class="option-name">Subtítulos Automáticos</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="opt-subtitles">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="option-body collapsed" data-toggle="opt-subtitles">
+              <div class="option-row">
+                <label>Tamaño de fuente</label>
+                <div class="slider-group">
+                  <input type="range" id="subtitle-fontsize" min="16" max="48" value="24" step="2">
+                  <span class="slider-value" data-for="subtitle-fontsize">24 px</span>
+                </div>
+              </div>
+              <div class="option-row">
+                <label>Color del texto</label>
+                <input type="color" id="subtitle-color" value="#ffffff" class="color-input">
+              </div>
+              <div class="option-row">
+                <label>Fondo de subtítulo</label>
+                <label class="toggle toggle-sm">
+                  <input type="checkbox" id="subtitle-bg" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 🔍 Zoom y Efectos -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">🔍</span>
+                <span class="option-name">Zoom y Efectos</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="opt-zoom">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="option-body collapsed" data-toggle="opt-zoom">
+              <div class="option-row">
+                <label>Intensidad del zoom</label>
+                <div class="slider-group">
+                  <input type="range" id="zoom-intensity" min="1.1" max="1.5" value="1.2" step="0.05">
+                  <span class="slider-value" data-for="zoom-intensity">1.2x</span>
+                </div>
+              </div>
+              <div class="option-row">
+                <label>Transiciones</label>
+                <label class="toggle toggle-sm">
+                  <input type="checkbox" id="opt-transitions" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="option-row">
+                <label>Duración de transición</label>
+                <div class="slider-group">
+                  <input type="range" id="transition-duration" min="0.3" max="1.0" value="0.5" step="0.1">
+                  <span class="slider-value" data-for="transition-duration">0.5 s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 🎵 Música de Fondo -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">🎵</span>
+                <span class="option-name">Música de Fondo</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="opt-music">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="option-body collapsed" data-toggle="opt-music">
+              <div class="option-row">
+                <label>Archivo de audio</label>
+                <select id="music-file" class="select-input">
+                  <option value="">— Sin archivos de audio —</option>
+                </select>
+              </div>
+              <div class="option-row">
+                <label>Volumen</label>
+                <div class="slider-group">
+                  <input type="range" id="music-volume" min="0" max="100" value="30" step="5">
+                  <span class="slider-value" data-for="music-volume">30%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 📤 Exportación -->
+          <div class="option-card">
+            <div class="option-header">
+              <div class="option-title-group">
+                <span class="option-emoji">📤</span>
+                <span class="option-name">Exportación</span>
+              </div>
+            </div>
+            <div class="option-body">
+              <div class="option-row">
+                <label>Resolución</label>
+                <select id="export-resolution" class="select-input">
+                  <option value="1920x1080" selected>1920×1080 (Full HD)</option>
+                  <option value="1280x720">1280×720 (HD)</option>
+                  <option value="3840x2160">3840×2160 (4K)</option>
+                </select>
+              </div>
+              <div class="option-row">
+                <label>Formato</label>
+                <select id="export-format" class="select-input">
+                  <option value="mp4" selected>MP4</option>
+                  <option value="webm">WebM</option>
+                  <option value="mov">MOV</option>
+                </select>
+              </div>
+              <div class="option-row">
+                <label>FPS</label>
+                <select id="export-fps" class="select-input">
+                  <option value="24">24 FPS</option>
+                  <option value="30" selected>30 FPS</option>
+                  <option value="60">60 FPS</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="process-actions">
+            <button class="btn btn-primary btn-lg" id="btn-process">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><polygon points="5,3 19,10 5,17"/></svg>
+              Procesar
+            </button>
+            <button class="btn btn-secondary btn-lg" id="btn-batch" hidden>
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M3 4h14v2H3zm0 5h14v2H3zm0 5h14v2H3z"/></svg>
+              Procesar Lote
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 3: RESULTS ═══ -->
+    <section id="tab-results" class="tab-content">
+      <div class="results-header">
+        <div>
+          <h2 class="section-title">Resultados</h2>
+          <p class="section-desc">Revisa el estado y descarga tus archivos procesados</p>
+        </div>
+        <button class="btn btn-secondary" id="btn-refresh-jobs">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"/></svg>
+          Actualizar
+        </button>
+      </div>
+      <div class="job-list" id="job-list">
+        <div class="empty-state-lg">
+          <svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="6" width="36" height="36" rx="6"/>
+            <line x1="16" y1="18" x2="32" y2="18"/>
+            <line x1="16" y1="24" x2="32" y2="24"/>
+            <line x1="16" y1="30" x2="24" y2="30"/>
+          </svg>
+          <p>No hay trabajos aún</p>
+          <p class="text-secondary">Procesa un video para ver los resultados aquí</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VIDEO PREVIEW MODAL -->
+  <div class="modal-overlay" id="preview-modal" hidden>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close-btn">
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg>
+      </button>
+      <video id="preview-player" controls></video>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
