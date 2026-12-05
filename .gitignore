@@ -1,0 +1,30 @@
+# Python / Virtual Environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Secrets / Environment
+.env
+.env.*
+!.env.example
+
+# Media & Runtime Folders (keep folder structure empty or local only)
+uploads/*
+output/*
+temp/*
+!uploads/.gitkeep
+!output/.gitkeep
+!temp/.gitkeep
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.mp3
+*.wav
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
